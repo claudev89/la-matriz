@@ -20,7 +20,11 @@ class PostsTable
                 TextColumn::make('slug')
                     ->searchable(),
                 TextColumn::make('tipo')
-                    ->badge(),
+                    ->badge()
+                    ->color(fn (string $state): string => match ($state) {
+                        'blog' => 'success',
+                        'noticia' => 'info'
+                    }),
                 TextColumn::make('imagen')
                     ->searchable(),
                 IconColumn::make('activo')
