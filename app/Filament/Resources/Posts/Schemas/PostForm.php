@@ -64,6 +64,7 @@ class PostForm
                     ->required(),
                 Toggle::make('activo')
                     ->label('Publicado')
+                    ->default(true)
                     ->required(),
             ]);
     }
