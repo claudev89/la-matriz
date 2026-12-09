@@ -2,21 +2,13 @@
 
 namespace App\Filament\Resources\Posts\Schemas;
 
-use Filament\Forms\Components\MarkdownEditor;
+use App\Actions\OptimizarImagenEnWebp;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\RichEditor;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Toggle;
-use Filament\Schemas\Components\Utilities\Get;
-use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
-use Intervention\Image\Drivers\Gd\Driver;
-use Intervention\Image\ImageManager;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class PostForm
@@ -40,42 +32,38 @@ class PostForm
                         ['h2', 'h3'],
                         ['alignStart', 'alignCenter', 'alignEnd'],
                         ['blockquote', 'bulletList', 'orderedList'],
-                        ['table', 'attachFiles',], // Poner ícono de imagen
+                        ['table', 'attachFiles'],
                         ['undo', 'redo'],
                     ])
-                    ->fileAttachmentsAcceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/gif',])
-                    ->fileAttachmentsMaxSize(1024*50)
+                    ->fileAttachmentsAcceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
+                    ->fileAttachmentsMaxSize(8192)
                     ->fileAttachmentsDisk('public')
                     ->fileAttachmentsDirectory('posts/imagenes')
-                    ->saveUploadedFileAttachmentUsing(function (TemporaryUploadedFile $file): string {
-                        $realPath = $file->getRealPath();
-                        $mime = $file->getMimeType();
-                        $source = match ($mime) {
-                            'image/jpeg', 'image/jpg' => imagecreatefromjpeg($realPath),
-                            'image/png' => imagecreatefrompng($realPath),
-                            'image/webp' => imagecreatefromwebp($realPath),
-                            'image/gif' => imagecreatefromgif($realPath),
-                            default => throw new \RuntimeException('Formato de imagen no soportado.'),
-                        };
-                        imagepalettetotruecolor($source);
-                        imagealphablending($source, true);
-                        imagesavealpha($source, true);
-                        $width = imagesx($source);
-                        if ($width > 1600) {
-                            $source = imagescale($source, 1600);
-                        }
-                        ob_start();
-                        imagewebp($source, null, 80);
-                        $webpData = ob_get_clean();
-                        imagedestroy($source);
-                        $path = 'posts/imagenes/' . Str::ulid() . '.webp';
-                        Storage::disk('public')->put($path, $webpData);
-                        return $path;
-                    })
+                    ->saveUploadedFileAttachmentUsing(
+                        fn (TemporaryUploadedFile $file): string => OptimizarImagenEnWebp::execute(
+                            file: $file,
+                            directory: 'posts/imagenes',
+                            maxWidth: 1600,
+                        )
+                    )
                     ->columnSpanFull(),
-                TextInput::make('imagen')
+                FileUpload::make('imagen')
+                    ->label('Imagen de portada')
+                    ->image()
+                    ->imageEditor()
+                    ->disk('public')
+                    ->directory('posts/portadas')
+                    ->maxSize(8192)
+                    ->saveUploadedFileUsing(
+                        fn (TemporaryUploadedFile $file): string => OptimizarImagenEnWebp::execute(
+                            file: $file,
+                            directory: 'posts/portadas',
+                            maxWidth: 1920,
+                        )
+                    )
                     ->required(),
                 Toggle::make('activo')
+                    ->label('Publicado')
                     ->required(),
             ]);
     }

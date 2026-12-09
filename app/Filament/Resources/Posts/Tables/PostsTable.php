@@ -6,6 +6,7 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -15,9 +16,10 @@ class PostsTable
     {
         return $table
             ->columns([
+                ImageColumn::make('imagen')
+                    ->disk('public')
+                    ->label('Portada'),
                 TextColumn::make('titulo')
-                    ->searchable(),
-                TextColumn::make('slug')
                     ->searchable(),
                 TextColumn::make('tipo')
                     ->badge()
@@ -25,22 +27,15 @@ class PostsTable
                         'blog' => 'success',
                         'noticia' => 'info'
                     }),
-                TextColumn::make('imagen')
-                    ->searchable(),
                 IconColumn::make('activo')
+                    ->label('Publicado')
                     ->boolean(),
                 TextColumn::make('created_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                    ->label('Fecha')
+                    ->since()
+                    ->isoDateTimeTooltip('D [de] MMM [de] YYYY, HH:mm')
             ])
-            ->filters([
-                //
-            ])
+            ->defaultSort('created_at', 'desc')
             ->recordActions([
                 EditAction::make(),
             ])
