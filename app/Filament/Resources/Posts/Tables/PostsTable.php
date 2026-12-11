@@ -20,6 +20,16 @@ class PostsTable
                     ->disk('public')
                     ->label('Portada'),
                 TextColumn::make('titulo')
+                    ->limit(42)
+                    ->tooltip(function (TextColumn $column): ?string {
+                        $state = $column->getState();
+
+                        if (strlen((string) $state) <= $column->getCharacterLimit()) {
+                            return null;
+                        }
+
+                        return $state;
+                    })
                     ->searchable(),
                 TextColumn::make('tipo')
                     ->badge()

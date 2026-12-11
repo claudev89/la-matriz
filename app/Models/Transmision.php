@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Actions\ExtraerDatosEmbed;
 use Embed\Embed;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
@@ -9,7 +10,7 @@ use Throwable;
 
 class Transmision extends Model
 {
-    protected $table = 'transmisiones';
+    protected $table = 'transmisions';
 
     protected $fillable = [
         'titulo',
@@ -32,31 +33,19 @@ class Transmision extends Model
     protected static function booted(): void
     {
         static::saving(function (Transmision $transmision): void {
-            if ($transmision->isDirty('url') && filled($transmision->url)) {
-                try {
-                    $embed = new Embed();
-                    $info = $embed->get($transmision->url);
+            if ($transmision->isDirty('url') && filled($transmision->url && blank($transmision->embed_html))) {
+                $datos = ExtraerDatosEmbed::execute($transmision->url);
 
-                    $transmision->embed_html = $info->code?->html;
-                    $transmision->plataforma = $info->providerName;
-
-                    if (blank($transmision->titulo) && filled($info->title)) {
-                        $transmision->titulo = $info->title;
-                    }
-
-                    if (blank($transmision->descripcion) && filled($info->description)) {
-                        $transmision->descripcion = $info->description;
-                    }
-
-                    if (blank($transmision->imagen_url) && $info->image !== null) {
-                        $transmision->imagen_url = (string) $info->image;
-                    }
-                } catch (Throwable $e) {
-                    $transmision->embed_html = null;
+                if ($datos['ok']) {
+                    $transmision->embed_html = $datos['embed_html'];
+                    $transmision->plataforma ??= $datos['plataforma'];
+                    $transmision->imagen_url ??= $datos['imagen_url'];
+                    $transmision->titulo ??= $datos['titulo'];
+                    $transmision->descripcion ??= $datos['descripcion'];
                 }
             }
 
-            if ($transmision->exists && ! $transmision->isDirty('titulo') && filled($transmision->slug)) {
+            if ($transmision->exists && !$transmision->isDirty('titulo') && filled($transmision->slug)) {
                 return;
             }
 
@@ -66,7 +55,7 @@ class Transmision extends Model
 
             while (
             static::where('slug', $slug)
-                ->when($transmision->exists, fn ($query) => $query->whereKeyNot($transmision->getKey()))
+                ->when($transmision->exists, fn($query) => $query->whereKeyNot($transmision->getKey()))
                 ->exists()
             ) {
                 $slug = "{$baseSlug}-{$counter}";

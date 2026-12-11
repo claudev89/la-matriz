@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Transmisions\Tables;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -14,28 +15,44 @@ class TransmisionsTable
     {
         return $table
             ->columns([
+                ImageColumn::make('imagen_url')
+                    ->label('Portada'),
+
                 TextColumn::make('titulo')
+                    ->tooltip('titulo')
+                    ->label('Título')
+                    ->limit(32)
+                    ->tooltip(function (TextColumn $column): ?string {
+                        $state = $column->getState();
+
+                        if (strlen((string) $state) <= $column->getCharacterLimit()) {
+                            return null;
+                        }
+
+                        return $state;
+                    })
                     ->searchable(),
-                TextColumn::make('slug')
-                    ->searchable(),
+
                 TextColumn::make('descripcion')
+                    ->label('Descripción')
+                    ->limit(32)
+                    ->tooltip(function (TextColumn $column): ?string {
+                        $state = $column->getState();
+
+                        if (strlen((string) $state) <= $column->getCharacterLimit()) {
+                            return null;
+                        }
+
+                        return $state;
+                    })
                     ->searchable(),
-                TextColumn::make('url')
-                    ->searchable(),
-                TextColumn::make('plataforma')
-                    ->searchable(),
+
                 TextColumn::make('fecha')
-                    ->date()
+                    ->since()
+                    ->isoDateTimeTooltip('D [de] MMM [de] YYYY')
                     ->sortable(),
-                TextColumn::make('created_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
             ])
+            ->defaultSort('fecha', 'desc')
             ->filters([
                 //
             ])
