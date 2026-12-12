@@ -2,13 +2,16 @@
 
 namespace App\Filament\Resources\PostulacionVoluntarios\Tables;
 
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
-use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
+use Filament\Notifications\Notification;
 
 class PostulacionVoluntariosTable
 {
@@ -17,35 +20,25 @@ class PostulacionVoluntariosTable
         return $table
             ->columns([
                 TextColumn::make('nombre')
-                    ->searchable(),
-                TextColumn::make('apellidos')
-                    ->searchable(),
+                    ->formatStateUsing(fn (string $state, Model $record): string => "{$state} {$record->apellidos}")
+                    ->searchable(['nombre', 'apellidos']),
                 TextColumn::make('email')
-                    ->label('Email address')
+                    ->label('Correo')
                     ->searchable(),
                 TextColumn::make('telefono')
-                    ->numeric()
-                    ->sortable(),
+                    ->prefix('+569 ')
+                    ->label('Teléfono'),
                 TextColumn::make('rol'),
+                ToggleColumn::make('activo'),
                 TextColumn::make('mensaje')
-                    ->searchable(),
-                IconColumn::make('activo')
-                    ->boolean(),
-                TextColumn::make('created_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                    ->limit(20),
             ])
+            ->defaultSort('created_at', 'desc')
             ->filters([
                 //
             ])
             ->recordActions([
                 ViewAction::make(),
-                EditAction::make(),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
