@@ -5,7 +5,9 @@ namespace App\Filament\Resources\Partners\Tables;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Table;
 
 class PartnersTable
@@ -14,24 +16,18 @@ class PartnersTable
     {
         return $table
             ->columns([
+                ImageColumn::make('logo')
+                    ->disk('public'),
                 TextColumn::make('nombre')
                     ->searchable(),
-                TextColumn::make('logo')
-                    ->searchable(),
                 TextColumn::make('website_url')
+                    ->label('URL')
                     ->searchable(),
-                TextColumn::make('orden')
-                    ->numeric()
+                ToggleColumn::make('activo')
                     ->sortable(),
-                TextColumn::make('created_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
             ])
+            ->defaultSort('orden', 'asc')
+            ->reorderable('orden')
             ->filters([
                 //
             ])

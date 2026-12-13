@@ -29,7 +29,8 @@ class PostulacionVoluntariosTable
                     ->prefix('+569 ')
                     ->label('Teléfono'),
                 TextColumn::make('rol'),
-                ToggleColumn::make('activo'),
+                ToggleColumn::make('activo')
+                    ->sortable(),
                 TextColumn::make('mensaje')
                     ->limit(20),
             ])
