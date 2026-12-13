@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Resources\PostulacionVoluntarios\PostulacionVoluntarioResource;
 use Carbon\Carbon;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
@@ -14,16 +15,13 @@ class PostulacionesVoluntariadoPendientes extends StatsOverviewWidget
     protected function getStats(): array
     {
         return [
-            Stat::make('Postulaciones de voluntarios pendientes:', PostulacionVoluntario::where('activo', 0)->count()),
-            Stat::make(
-                'Recaudación de este mes:',
-                number_format(
-                    Donacion::whereBetween(
-                        'created_at', [Carbon::now()->startOfMonth()->startOfDay(), Carbon::now()->endOfDay()])->sum('monto'),
-                    0, ',', '.'
-                )
-            ),
-            Stat::make('Cantidad de publicaciones:', Post::count()),
+            Stat::make('Postulaciones de voluntarios pendientes:', PostulacionVoluntario::where('activo', 0)->count())
+            ->url(PostulacionVoluntarioResource::getIndexUrl()),
         ];
     }
+
+    protected int | string | array $columnSpan = [
+        'default' => 'full',
+        'md' => 1,
+    ];
 }
