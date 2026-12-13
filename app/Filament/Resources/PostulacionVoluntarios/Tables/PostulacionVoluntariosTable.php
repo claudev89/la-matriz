@@ -12,6 +12,7 @@ use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 use Filament\Notifications\Notification;
+use Livewire\Component;
 
 class PostulacionVoluntariosTable
 {
@@ -30,6 +31,9 @@ class PostulacionVoluntariosTable
                     ->label('Teléfono'),
                 TextColumn::make('rol'),
                 ToggleColumn::make('activo')
+                    ->afterStateUpdated(function (Component $livewire): void {
+                        $livewire->dispatch('refresh-sidebar');
+                    })
                     ->sortable(),
                 TextColumn::make('mensaje')
                     ->limit(20),

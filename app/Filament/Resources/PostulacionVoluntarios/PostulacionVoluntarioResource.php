@@ -57,6 +57,13 @@ class PostulacionVoluntarioResource extends Resource
         return false;
     }
 
+    public static function getNavigationBadge(): ?string
+    {
+        $count = static::getModel()::where('activo', 0)->count();
+
+        return $count > 0 ? (string) $count : null;
+    }
+
     public static function getRelations(): array
     {
         return [
