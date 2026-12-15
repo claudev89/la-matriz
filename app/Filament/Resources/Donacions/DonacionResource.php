@@ -9,12 +9,14 @@ use App\Filament\Resources\Donacions\Pages\ViewDonacion;
 use App\Filament\Resources\Donacions\Schemas\DonacionForm;
 use App\Filament\Resources\Donacions\Schemas\DonacionInfolist;
 use App\Filament\Resources\Donacions\Tables\DonacionsTable;
+use App\Filament\Resources\Donacions\Widgets\DonacionesChart;
 use App\Models\Donacion;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 use UnitEnum;
 
 class DonacionResource extends Resource
@@ -43,6 +45,23 @@ class DonacionResource extends Resource
     public static function table(Table $table): Table
     {
         return DonacionsTable::configure($table);
+    }
+
+    public static function getWidgets(): array
+    {
+        return [
+                \App\Filament\Resources\Donacions\Widgets\DonacionesChart::class,
+            ];
+    }
+
+    public static function canCreate(): bool
+    {
+        return false;
+    }
+
+    public static function canEdit(Model $record): bool
+    {
+        return false;
     }
 
     public static function getRelations(): array

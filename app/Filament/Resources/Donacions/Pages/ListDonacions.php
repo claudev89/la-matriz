@@ -16,4 +16,11 @@ class ListDonacions extends ListRecords
             CreateAction::make(),
         ];
     }
+
+    protected function getHeaderWidgets(): array
+    {
+        return [
+            \App\Filament\Resources\Donacions\Widgets\DonacionesChart::class,
+        ];
+    }
 }
