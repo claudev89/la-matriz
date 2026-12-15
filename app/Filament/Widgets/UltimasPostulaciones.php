@@ -32,6 +32,7 @@ class UltimasPostulaciones extends TableWidget
             ->columns([
                 TextColumn::make('nombre')
                     ->formatStateUsing(fn (string $state, Model $record): string => "{$state} {$record->apellidos}"),
+                TextColumn::make('rol'),
                 TextColumn::make('email')->label('Correo'),
                 TextColumn::make('created_at')->label('Fecha de postulación')
                     ->since()
