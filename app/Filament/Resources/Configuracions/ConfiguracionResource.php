@@ -19,8 +19,10 @@ class ConfiguracionResource extends Resource
 {
     protected static ?string $model = Configuracion::class;
 
-    protected static string | UnitEnum | null $navigationGroup ="Configuración";
+    protected static string|UnitEnum|null $navigationGroup = 'Configuración';
+
     protected static ?string $modelLabel = 'Configuración';
+
     protected static ?string $pluralModelLabel = 'configuraciones';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
@@ -33,6 +35,11 @@ class ConfiguracionResource extends Resource
     public static function table(Table $table): Table
     {
         return ConfiguracionsTable::configure($table);
+    }
+
+    public static function canCreate(): bool
+    {
+        return false;
     }
 
     public static function getRelations(): array

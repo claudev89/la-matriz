@@ -9,5 +9,5 @@ class Donacion extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['email', 'nombre', 'rut', 'monto', 'mensual'];
+    protected $fillable = ['email', 'nombre', 'rut', 'monto', 'mensual', 'metodo_pago', 'estado', 'comprobante'];
 }

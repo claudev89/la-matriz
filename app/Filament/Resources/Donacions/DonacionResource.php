@@ -23,9 +23,12 @@ class DonacionResource extends Resource
 {
     protected static ?string $model = Donacion::class;
 
-    protected static string | UnitEnum | null $navigationGroup ="Comunidad y Aportes";
+    protected static string|UnitEnum|null $navigationGroup = 'Comunidad y Aportes';
+
     protected static ?string $modelLabel = 'Donación';
+
     protected static ?string $pluralModelLabel = 'donaciones';
+
     protected static ?int $navigationSort = 30;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBanknotes;
@@ -50,8 +53,8 @@ class DonacionResource extends Resource
     public static function getWidgets(): array
     {
         return [
-                \App\Filament\Resources\Donacions\Widgets\DonacionesChart::class,
-            ];
+            DonacionesChart::class,
+        ];
     }
 
     public static function canCreate(): bool
@@ -62,6 +65,13 @@ class DonacionResource extends Resource
     public static function canEdit(Model $record): bool
     {
         return false;
+    }
+
+    public static function getNavigationBadge(): ?string
+    {
+        $pendientes = static::getModel()::where('estado', 'pendiente')->count();
+
+        return $pendientes > 0 ? (string) $pendientes : null;
     }
 
     public static function getRelations(): array

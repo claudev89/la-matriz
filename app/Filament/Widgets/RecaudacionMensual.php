@@ -16,8 +16,9 @@ class RecaudacionMensual extends StatsOverviewWidget
             Stat::make(
                 'Recaudación de este mes:',
                 number_format(
-                    Donacion::whereBetween(
-                        'created_at', [Carbon::now()->startOfMonth()->startOfDay(), Carbon::now()->endOfDay()])->sum('monto'),
+                    Donacion::where('estado', 'aprobado')
+                        ->whereBetween('created_at', [Carbon::now()->startOfMonth()->startOfDay(), Carbon::now()->endOfDay()])
+                        ->sum('monto'),
                     0, ',', '.'
                 )
             )
@@ -25,7 +26,7 @@ class RecaudacionMensual extends StatsOverviewWidget
         ];
     }
 
-    protected int | string | array $columnSpan = [
+    protected int|string|array $columnSpan = [
         'default' => 'full',
         'md' => 1,
     ];

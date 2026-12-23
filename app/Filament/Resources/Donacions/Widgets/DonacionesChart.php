@@ -13,7 +13,7 @@ class DonacionesChart extends ChartWidget
 
     protected ?string $maxHeight = '200px';
 
-    protected int | string | array $columnSpan = [
+    protected int|string|array $columnSpan = [
         'default' => 'full',
         'md' => 'full',
         'lg' => 'full',
@@ -29,6 +29,7 @@ class DonacionesChart extends ChartWidget
                 DB::raw("DATE_FORMAT(created_at, '%Y-%m') as mes"),
                 DB::raw('SUM(monto) as total')
             )
+            ->where('estado', 'aprobado')
             ->where('created_at', '>=', $incio)
             ->groupBy('mes')
             ->pluck('total', 'mes');
@@ -36,7 +37,7 @@ class DonacionesChart extends ChartWidget
         $labels = [];
         $data = [];
 
-        for ($i = 5; $i >=0; $i--) {
+        for ($i = 5; $i >= 0; $i--) {
             $fecha = Carbon::now()->subMonths($i);
             $clave = $fecha->format('Y-m');
 

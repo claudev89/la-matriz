@@ -6,8 +6,8 @@ use App\Actions\ExtraerDatosEmbed;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Hidden;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Text;
 use Filament\Schemas\Components\Utilities\Get;
@@ -43,14 +43,14 @@ class TransmisionForm
 
             if (blank($get('titulo')) && filled($datos['titulo'])) {
                 $set('titulo', $datos['titulo']);
-                }
+            }
 
             if (blank($get('descripcion')) && filled($datos['descripcion'])) {
                 $set('descripcion', $datos['descripcion']);
             }
 
             Notification::make()
-                ->title('Datos de ' . ($datos['plataforma'] ?? 'la transmisión') . ' cargados')
+                ->title('Datos de '.($datos['plataforma'] ?? 'la transmisión').' cargados')
                 ->success()
                 ->send();
         };
@@ -63,7 +63,13 @@ class TransmisionForm
                     ->maxLength(500)
                     ->url()
                     ->live(debounce: 300)
-                    ->afterStateUpdated($cargarDesdeUrl)
+                    ->afterStateUpdated(function (?string $state, Set $set, Get $get) use ($cargarDesdeUrl): void {
+                        $set('plataforma', null);
+                        $set('imagen_url', null);
+                        $set('embed_html', null);
+
+                        $cargarDesdeUrl($state, $set, $get);
+                    })
                     ->required()
                     ->suffixAction(
                         Action::make('obtenerDatos')
@@ -93,13 +99,13 @@ class TransmisionForm
                     }
 
                     $badge = filled($plataforma)
-                        ? '<span class="absolute top-2.5 left-2.5 rounded-md bg-gray-900/85 px-2.5 py-1 text-xs font-semibold text-white shadow-sm backdrop-blur-xs">' . e($plataforma) . '</span>'
+                        ? '<span class="absolute top-2.5 left-2.5 rounded-md bg-gray-900/85 px-2.5 py-1 text-xs font-semibold text-white shadow-sm backdrop-blur-xs">'.e($plataforma).'</span>'
                         : '';
 
                     return new HtmlString('
                     <div class="relative h-56 w-full max-w-md overflow-hidden rounded-lg border border-gray-300 dark:border-gray-700">
-                        ' . $badge . '
-                        <img src="' . e($imagen) . '" alt="Portada" class="h-full w-full object-cover" />
+                        '.$badge.'
+                        <img src="'.e($imagen).'" alt="Portada" class="h-full w-full object-cover" />
                     </div>
                     ');
                 }),
@@ -107,7 +113,6 @@ class TransmisionForm
                 Textarea::make('descripcion')
                     ->rows(8)
                     ->label('Descripción'),
-
 
                 DatePicker::make('fecha')
                     ->default(now())

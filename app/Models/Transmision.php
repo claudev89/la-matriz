@@ -3,10 +3,8 @@
 namespace App\Models;
 
 use App\Actions\ExtraerDatosEmbed;
-use Embed\Embed;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
-use Throwable;
 
 class Transmision extends Model
 {
@@ -33,7 +31,7 @@ class Transmision extends Model
     protected static function booted(): void
     {
         static::saving(function (Transmision $transmision): void {
-            if ($transmision->isDirty('url') && filled($transmision->url && blank($transmision->embed_html))) {
+            if ($transmision->isDirty(['url', 'embed_html']) && filled($transmision->url) && blank($transmision->embed_html)) {
                 $datos = ExtraerDatosEmbed::execute($transmision->url);
 
                 if ($datos['ok']) {
@@ -45,7 +43,7 @@ class Transmision extends Model
                 }
             }
 
-            if ($transmision->exists && !$transmision->isDirty('titulo') && filled($transmision->slug)) {
+            if ($transmision->exists && ! $transmision->isDirty('titulo') && filled($transmision->slug)) {
                 return;
             }
 
@@ -54,9 +52,9 @@ class Transmision extends Model
             $counter = 1;
 
             while (
-            static::where('slug', $slug)
-                ->when($transmision->exists, fn($query) => $query->whereKeyNot($transmision->getKey()))
-                ->exists()
+                static::where('slug', $slug)
+                    ->when($transmision->exists, fn ($query) => $query->whereKeyNot($transmision->getKey()))
+                    ->exists()
             ) {
                 $slug = "{$baseSlug}-{$counter}";
                 $counter++;
