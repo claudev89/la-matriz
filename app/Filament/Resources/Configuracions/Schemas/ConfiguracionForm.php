@@ -95,10 +95,11 @@ class ConfiguracionForm
 
                         Tab::make('Slider')
                             ->key('slider', isInheritable: false)
+                            ->label('Carrusel de imágenes')
                             ->icon(Heroicon::OutlinedPhoto)
                             ->schema([
                                 Repeater::make('imagenes')
-                                    ->label('Imágenes del slider')
+                                    ->label('Imágenes del carrusel')
                                     ->addActionLabel('Agregar imagen')
                                     ->defaultItems(0)
                                     ->reorderable()

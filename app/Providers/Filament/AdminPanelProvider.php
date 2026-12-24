@@ -56,6 +56,10 @@ class AdminPanelProvider extends PanelProvider
                     .fi-btn.fi-color-primary {
                         color: #ffffff !important;
                     }
+                    .fi-fo-repeater-item-header .fi-btn.fi-color-success,
+                    .fi-fo-repeater-item-header .fi-btn.fi-color-success svg {
+                        color: #ffffff !important;
+                    }
                     .fi-btn.fi-color-primary svg {
                         color: #ffffff !important;
                     }
